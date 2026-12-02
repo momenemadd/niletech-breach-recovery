@@ -37,6 +37,11 @@ module.exports = {
   RTO_TARGET_MS: num('RTO_TARGET_MS', 15 * 60 * 1000),         // restore must finish < 15 min
   RPO_TARGET_MS: num('RPO_TARGET_MS', 60 * 60 * 1000),
 
+  // --- Policy 4: anonymized copy for analysis / sharing (k-anonymity) ---
+  ANON_K: num('ANON_K', 3),        // every person hides among at least K records (K-1 others)
+  ANON_L: num('ANON_L', 2),        // every group has at least L different salary bands (no homogeneity attack)
+  ANON_T: num('ANON_T', 0.25),     // t-closeness: each group's salary-band mix within T of the whole table
+
   // --- Paths ---
   DATA_DIR: env('DATA_DIR', 'data'),
   LOG_FILE: env('LOG_FILE', 'logs/auth.log'),

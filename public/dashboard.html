@@ -3,79 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NileTech - Security Operations Dashboard</title>
+  <title>NileTech - Security Dashboard</title>
   <link rel="stylesheet" href="css/styles.css">
   <script src="/socket.io/socket.io.js"></script>
   <script src="/vendor/chart.umd.min.js"></script>
 </head>
 <body>
   <div class="topbar">
-    <h1>Security Operations</h1>
-    <span id="modePill" class="pill on">PROTECTION ON</span>
-    <span id="maintPill" class="pill maint hidden">MAINTENANCE - RESTORING</span>
+    <h1>NileTech Security Dashboard</h1>
     <span class="spacer"></span>
-    <span id="thresholds" class="muted"></span>
-    <button class="secondary" id="btnMode">Turn protection OFF</button>
+    <a class="linkbtn" href="/anonymized.html">Anonymized data</a>
     <span id="who" class="muted"></span>
-    <button class="secondary" id="btnLogout">Logout</button>
+    <button class="secondary" id="btnLogout">Log out</button>
   </div>
 
   <div class="page">
+    <!-- 1. What is happening right now, in one sentence -->
+    <div id="banner" class="banner ok">
+      <div class="banner-title" id="bannerTitle">All clear</div>
+      <div class="banner-text" id="bannerText">No attack detected.</div>
+    </div>
+
+    <!-- 2. Protection switch + the rules in plain words -->
+    <div class="panel protection">
+      <div class="prot-head">
+        <span id="modePill" class="pill on">PROTECTION ON</span>
+        <span id="modeText" class="prot-text"></span>
+        <span class="spacer"></span>
+        <button class="secondary" id="btnMode">Turn protection OFF</button>
+      </div>
+      <ul class="rules" id="rules"></ul>
+    </div>
+
+    <!-- 3. Four numbers -->
     <div class="kpis">
-      <div class="kpi" id="kFailed"><div class="label">Failed logins (last 5 min)</div><div class="value">0</div></div>
-      <div class="kpi" id="kBlocked"><div class="label">Blocked IPs</div><div class="value">0</div></div>
-      <div class="kpi" id="kAlerts"><div class="label">Open alerts</div><div class="value">0</div></div>
-      <div class="kpi" id="kRecords"><div class="label">Employee records</div><div class="value">0</div></div>
+      <div class="kpi" id="kFailed"><div class="label">Wrong passwords (last 5 min)</div><div class="value">0</div><div class="sub"></div></div>
+      <div class="kpi" id="kBlocked"><div class="label">Blocked IPs right now</div><div class="value">0</div><div class="sub"></div></div>
+      <div class="kpi" id="kAlerts"><div class="label">Alerts to handle</div><div class="value">0</div><div class="sub"></div></div>
+      <div class="kpi" id="kRecords"><div class="label">Employee records</div><div class="value">0</div><div class="sub"></div></div>
+    </div>
+
+    <!-- 4. Incident response: four numbered steps -->
+    <div class="panel" id="incident">
+      <div class="panel-head"><h2>Incident response</h2><span id="incidentState" class="muted"></span></div>
+      <ol class="irsteps">
+        <li id="step1">
+          <div class="step-head"><span class="num">1</span><span class="step-title">Stop the attacker</span><span class="step-state"></span></div>
+          <div class="step-body"></div>
+        </li>
+        <li id="step2">
+          <div class="step-head"><span class="num">2</span><span class="step-title">Get the data back</span><span class="step-state"></span></div>
+          <div class="step-body"></div>
+          <ul class="checks" id="checks"></ul>
+          <div class="result" id="restoreResult"></div>
+        </li>
+        <li id="step3">
+          <div class="step-head"><span class="num">3</span><span class="step-title">Reset the hacked password</span><span class="step-state"></span></div>
+          <div class="step-body"></div>
+        </li>
+        <li id="step4">
+          <div class="step-head"><span class="num">4</span><span class="step-title">Close the incident</span><span class="step-state"></span></div>
+          <div class="step-body"></div>
+        </li>
+      </ol>
     </div>
 
     <div class="grid2">
+      <!-- 5. Alerts -->
       <div class="panel">
-        <div class="panel-head"><h2>Alerts</h2><button class="small secondary" id="btnAckAll">Acknowledge all</button></div>
+        <div class="panel-head"><h2>Alerts</h2><button class="small secondary" id="btnAckAll">Mark all handled</button></div>
         <div class="scroll" id="alerts"></div>
       </div>
-
-      <div class="panel">
-        <div class="panel-head"><h2>Incident recovery</h2><button class="small secondary" id="btnBackup">Backup now</button></div>
-        <div class="plan" id="plan"></div>
-        <button class="danger" id="btnRestore">Restore known-good backup</button>
-        <ul class="steps" id="steps"></ul>
-        <div class="result" id="restoreResult"></div>
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div class="panel">
-        <h2>Login activity (per minute, last 30 min)</h2>
-        <div class="chart-box"><canvas id="chart"></canvas></div>
-      </div>
-      <div class="panel">
-        <h2>Backups</h2>
-        <div class="scroll">
-          <table><thead><tr><th>Taken</th><th>Reason</th><th class="num">Records</th><th>Local</th><th>Offsite</th></tr></thead><tbody id="backups"></tbody></table>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid2">
+      <!-- 6. Blocked IPs -->
       <div class="panel">
         <h2>Blocked IPs</h2>
-        <table><thead><tr><th>IP</th><th>Reason</th><th>Unblocks at</th><th></th></tr></thead><tbody id="blocked"></tbody></table>
-      </div>
-      <div class="panel">
-        <h2>Locked accounts</h2>
-        <p class="muted">Unlock = forced password reset (Policy 1). The new password must pass the password policy.</p>
-        <table><thead><tr><th>User</th><th>Reason</th><th>New password</th></tr></thead><tbody id="locked"></tbody></table>
+        <p class="muted hint">An IP is blocked automatically after too many wrong passwords (protection ON), or for 1 hour by step 1.</p>
+        <table><thead><tr><th>IP</th><th>Why</th><th>Unblocks in</th><th></th></tr></thead><tbody id="blocked"></tbody></table>
       </div>
     </div>
 
+    <!-- 7. Backups -->
     <div class="panel">
-      <h2>Login attempts (latest 300)</h2>
+      <div class="panel-head"><h2>Backups</h2><button class="small" id="btnBackup">Back up now</button></div>
+      <div class="explain">
+        <div><b>Every hour</b> the employee records are copied automatically.</div>
+        <div><b>Encrypted</b> (AES-256), so a stolen backup file is useless.</div>
+        <div><b>Fingerprinted</b> (SHA-256), so a damaged copy is detected before use.</div>
+        <div><b>Two copies</b>: a local one and a read-only offsite one.</div>
+        <div><b>Targets</b>: lose at most 1 hour of data (RPO), restore within 15 minutes (RTO).</div>
+      </div>
       <div class="scroll">
-        <table><thead><tr><th>Time</th><th>IP</th><th>Username</th><th>Status</th></tr></thead><tbody id="attempts"></tbody></table>
+        <table><thead><tr><th>Taken at</th><th>Why</th><th class="num">Records</th><th>Copies</th><th>Use after an attack?</th></tr></thead><tbody id="backups"></tbody></table>
       </div>
     </div>
+
+    <!-- 8. Activity -->
+    <div class="panel">
+      <h2>Login activity (per minute, last 30 min)</h2>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+      <details class="raw">
+        <summary>Show every login attempt</summary>
+        <div class="scroll">
+          <table><thead><tr><th>Time</th><th>IP</th><th>Username</th><th>Result</th></tr></thead><tbody id="attempts"></tbody></table>
+        </div>
+      </details>
+    </div>
   </div>
-  <div id="toast" class="toast hidden"></div>
+
+  <div id="toasts" class="toasts"></div>
 
   <script src="js/common.js"></script>
   <script src="js/dashboard.js"></script>

@@ -6,3 +6,5 @@ backups/
 reports/detection_report.json
 CLAUDE.md
 ~$*
+.claude/
+__pycache__/

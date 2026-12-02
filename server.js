@@ -15,6 +15,7 @@ const { logEvent } = require('./lib/logger');
 const { createDetector } = require('./lib/detection');
 const backup = require('./lib/backup');
 const { checkPassword } = require('./lib/passwords');
+const anon = require('./lib/anonymize');
 
 if (!cfg.SESSION_SECRET || !cfg.BACKUP_KEY_HEX) {
   console.error('Missing SESSION_SECRET / BACKUP_KEY. Run "npm run setup" first.');
@@ -78,10 +79,13 @@ function pushUpdate() {
   if (pushTimer) return;
   pushTimer = setTimeout(() => { pushTimer = null; io.to('admins').emit('update', dashboardState()); }, 300);
 }
+// also refresh every 10 s, so changes made outside the app (e.g. "npm run tamper" damaging a backup) show up on their own
+setInterval(pushUpdate, 10000).unref();
 
 const detector = createDetector(sec, {
   getMode,
   onAlert: alert => io.to('admins').emit('alert', alert),
+  onNotice: notice => io.to('admins').emit('notice', notice),     // e.g. "IP blocked for 10 s"
 });
 
 // ---------- auth helpers ----------
@@ -93,19 +97,20 @@ function requireRole(...roles) {
     const s = req.session && req.session.user;
     if (!s) return res.status(401).json({ error: 'Not logged in' });
     const u = getUser.get(s.username);
-    if (!u || u.locked) {                           // R3 lock kills existing sessions too
-      return req.session.destroy(() => res.status(401).json({ error: 'Account locked - contact the security admin' }));
+    // a lock or a password reset ends every session that started before it (incl. the attacker's)
+    if (!u || u.locked || (s.login_at || 0) < u.sessions_valid_after) {
+      return req.session.destroy(() => res.status(401).json({ error: 'Session ended - log in again' }));
     }
     if (!roles.includes(u.role)) return res.status(403).json({ error: 'Forbidden for your role' });
     req.user = u;
     next();
   };
 }
-function requirePage(role) {
+function requirePage(...roles) {
   return (req, res, next) => {
     const s = req.session && req.session.user;
     const u = s && getUser.get(s.username);
-    if (!u || u.locked || u.role !== role) return res.redirect('/');
+    if (!u || u.locked || !roles.includes(u.role) || (s.login_at || 0) < u.sessions_valid_after) return res.redirect('/');
     next();
   };
 }
@@ -113,7 +118,8 @@ function requirePage(role) {
 // ---------- pages (protected before static) ----------
 app.get('/dashboard.html', requirePage('admin'));
 app.get('/records.html', requirePage('hr'));
-app.get('/home.html', (req, res, next) => (req.session.user ? next() : res.redirect('/')));
+app.get('/anonymized.html', requirePage('admin', 'hr'));
+app.get('/home.html', requirePage('employee', 'hr', 'admin'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'chart.js', 'dist')));  // served locally: demo works offline
 
@@ -159,7 +165,7 @@ app.post('/api/login', async (req, res) => {
 
   req.session.regenerate(err => {                   // new session id on login (prevents fixation)
     if (err) return res.status(500).json({ error: 'session error' });
-    req.session.user = { username: user.username, role: user.role, ip };
+    req.session.user = { username: user.username, role: user.role, ip, login_at: Date.now() };
     const redirect = user.role === 'admin' ? '/dashboard.html' : user.role === 'hr' ? '/records.html' : '/home.html';
     res.json({ status: 'success', role: user.role, redirect });
   });
@@ -192,9 +198,28 @@ app.get('/api/records', requireRole('hr'), notInMaintenance, (req, res) => {
 app.delete('/api/records/:id', requireRole('hr'), notInMaintenance, (req, res) => {
   const info = company.prepare('DELETE FROM employees WHERE id = ?').run(Number(req.params.id));
   logEvent('DATA_DELETE', { ip: clientIp(req), username: req.user.username, result: info.changes ? 'ok' : 'not_found', detail: `employee id ${Number(req.params.id)}` });
+  if (info.changes) refreshAnonymized('record deleted');
   pushUpdate();
   res.json({ deleted: info.changes });
 });
+
+// ---------- anonymized copy (Policy 4, k-anonymity) - HR and security admin ----------
+// Rebuilt automatically whenever the employee records change (server start, delete, restore),
+// so the "safe to share" copy always matches the live data. A burst of deletes triggers one rebuild.
+let anonTimer = null;
+function refreshAnonymized(reason) {
+  clearTimeout(anonTimer);
+  anonTimer = setTimeout(() => {
+    try {
+      const report = anon.anonymize(company);
+      anon.saveAnonymized(report);
+      const r = report.result;
+      logEvent('ANONYMIZE', { result: r.meets ? 'ok' : 'targets_not_met', detail: `${reason}: ${report.records} records, k=${r.k} l=${r.l} t=${r.t}` });
+    } catch (e) { console.error('[anonymize] failed', e.message); }
+  }, 500);
+}
+refreshAnonymized('server start');
+app.get('/api/anonymized', requireRole('admin', 'hr'), (req, res) => res.json(anon.loadAnonymized()));
 
 // ---------- admin / SOC ----------
 function dashboardState() {
@@ -203,13 +228,17 @@ function dashboardState() {
     now,
     mode: getMode(),
     maintenance,
-    thresholds: { r1: cfg.R1_FAIL_THRESHOLD, r1_window_min: cfg.R1_WINDOW_MS / 60000, r3_window_min: cfg.R3_SUCCESS_WINDOW_MS / 60000, block_base_s: cfg.BLOCK_BASE_MS / 1000 },
+    thresholds: { r1: cfg.R1_FAIL_THRESHOLD, r1_window_min: cfg.R1_WINDOW_MS / 60000, r2: cfg.R2_USER_THRESHOLD,
+      r3_window_min: cfg.R3_SUCCESS_WINDOW_MS / 60000, block_base_s: cfg.BLOCK_BASE_MS / 1000 },
     attempts: sec.prepare('SELECT * FROM attempts ORDER BY id DESC LIMIT 300').all(),
     blocked: sec.prepare('SELECT * FROM blocked_ips WHERE unblock_at > ? ORDER BY blocked_at DESC').all(now),
     alerts: sec.prepare('SELECT * FROM alerts ORDER BY id DESC LIMIT 200').all(),
     locked: sec.prepare('SELECT username, role, locked_reason FROM users WHERE locked = 1').all(),
+    sessions_cut: Object.fromEntries(sec.prepare('SELECT username, sessions_valid_after FROM users').all()
+      .map(u => [u.username, u.sessions_valid_after])),       // when each account's old sessions were ended
     records: company.prepare('SELECT COUNT(*) AS n FROM employees').get().n,
-    backups: backup.listBackups().slice(0, 10),
+    backups: backup.listBackups().slice(0, 10).map(m => ({ ...m, check: backup.verifyBackup(m.file) })),
+    plan: restorePlan(),
   };
 }
 const admin = requireRole('admin');
@@ -254,9 +283,10 @@ app.post('/api/contain', admin, (req, res) => {
     logEvent('IP_BLOCKED', { ip, username: req.user.username, result: 'blocked', detail: 'manual containment, 1 h' });
   }
   if (username) {
-    sec.prepare("UPDATE users SET locked = 1, locked_reason = 'Manual containment after breach' WHERE username = ?").run(username);
+    sec.prepare("UPDATE users SET locked = 1, locked_reason = 'Manual containment after breach', sessions_valid_after = ? WHERE username = ?").run(now, username);
     logEvent('ACCOUNT_LOCKED', { ip, username, result: 'locked', detail: `manual containment by ${req.user.username}` });
   }
+  // sessions_valid_after = now ends every existing session of the account, including the attacker's
   adminLog(req, `contained ip=${ip} user=${username}`);
   pushUpdate();
   res.json({ success: true });
@@ -268,8 +298,8 @@ app.post('/api/users/unlock', admin, (req, res) => {
   const pw = String(req.body.newPassword || '');
   const check = checkPassword(pw, username);
   if (!check.ok) return res.status(400).json({ error: 'Password needs ' + check.problems.join(', ') });
-  const info = sec.prepare('UPDATE users SET locked = 0, locked_reason = NULL, password_hash = ? WHERE username = ?')
-    .run(bcrypt.hashSync(pw, 12), username);
+  const info = sec.prepare('UPDATE users SET locked = 0, locked_reason = NULL, password_hash = ?, sessions_valid_after = ? WHERE username = ?')
+    .run(bcrypt.hashSync(pw, 12), Date.now(), username);
   if (!info.changes) return res.status(404).json({ error: 'No such user' });
   adminLog(req, `unlocked ${username} with forced password reset`);
   pushUpdate();
@@ -277,28 +307,36 @@ app.post('/api/users/unlock', admin, (req, res) => {
 });
 
 // ---------- backup & restore ----------
+const attackOpen = () => !!sec.prepare("SELECT 1 FROM alerts WHERE rule IN ('R1','R3') AND acknowledged = 0").get();
+
 app.post('/api/backup', admin, (req, res) => {
   try {
-    const m = backup.createBackup(company, 'manual');
+    const m = backup.createBackup(company, 'manual', { duringAttack: attackOpen() });
     logEvent('BACKUP', { ip: clientIp(req), username: req.user.username, result: 'ok', detail: `${m.file} (${m.records} records)` });
     pushUpdate();
     res.json(m);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.get('/api/backups/verify', admin, (req, res) => res.json(backup.listBackups().map(m => backup.verifyBackup(m.file))));
-
 // Known-good point = newest backup taken BEFORE the first unacknowledged attack alert (R1/R3).
+// data_matches_backup: is the live table identical to the chosen backup? (if yes, nothing to restore)
 function restorePlan() {
   const first = sec.prepare("SELECT * FROM alerts WHERE rule IN ('R1','R3') AND acknowledged = 0 ORDER BY ts ASC LIMIT 1").get();
   const all = backup.listBackups();
-  if (!first) return { attack_started: null, chosen: all[0] || null, why: 'No open attack alerts - newest backup' };
+  const live = backup.tableChecksum(company);
+  const matches = chosen => !!chosen && chosen.table_sha256 === live.sha256;
+  if (!first) {
+    const chosen = backup.chooseKnownGood();
+    return { attack_started: null, chosen, skipped: all.filter(m => m.during_attack).map(m => m.file),
+      data_matches_backup: matches(chosen), why: 'No open attack - the newest clean backup would be used' };
+  }
   const chosen = backup.chooseKnownGood(first.ts);
   return {
     attack_started: new Date(first.ts).toISOString(),
     chosen,
-    skipped: all.filter(m => m.created_ms >= first.ts).map(m => m.file),
-    why: chosen ? 'Newest backup taken before the first attack alert (backups after it may contain attacker changes)'
+    skipped: all.filter(m => (m.created_ms >= first.ts && m.reason !== 'after restore') || m.during_attack).map(m => m.file),
+    data_matches_backup: matches(chosen),
+    why: chosen ? 'Newest backup taken BEFORE the attack started (later backups may already contain the attacker\'s changes)'
                 : 'No backup exists from before the attack!',
   };
 }
@@ -314,6 +352,15 @@ app.post('/api/restore', admin, (req, res) => {
     const report = backup.restoreBackup(company, file, { reason: req.body.file ? 'manual choice' : 'known-good' });
     logEvent('RESTORE', { ip: clientIp(req), username: req.user.username, result: report.within_rto ? 'ok' : 'rto_missed',
       detail: `${file} -> ${report.records} records in ${report.duration_ms} ms` });
+    // the data is verified clean again, so start a fresh backup point right away
+    try {
+      const fresh = backup.createBackup(company, 'after restore');
+      report.steps.push({ t_ms: report.duration_ms, ok: true, msg: `Fresh backup taken of the recovered data (${fresh.records} records)` });
+      logEvent('BACKUP', { result: 'ok', detail: `after restore: ${fresh.file} (${fresh.records} records)` });
+    } catch (e) {
+      report.steps.push({ t_ms: report.duration_ms, ok: false, msg: `Restore OK, but the fresh backup failed: ${e.message}` });
+    }
+    refreshAnonymized('after restore');
     res.json(report);
   } catch (e) {
     logEvent('RESTORE', { ip: clientIp(req), username: req.user.username, result: 'failed', detail: e.message });
@@ -327,7 +374,7 @@ app.post('/api/restore', admin, (req, res) => {
 // ---------- scheduled backups (Policy 5: hourly, RPO 1 h) ----------
 function scheduledBackup(reason) {
   try {
-    const m = backup.createBackup(company, reason);
+    const m = backup.createBackup(company, reason, { duringAttack: attackOpen() });
     logEvent('BACKUP', { result: 'ok', detail: `${reason}: ${m.file} (${m.records} records)` });
     console.log(`[backup] ${reason}: ${m.file} (${m.records} records)`);
     pushUpdate();
@@ -337,6 +384,14 @@ const newest = backup.listBackups()[0];
 if (!newest || Date.now() - newest.created_ms > cfg.BACKUP_INTERVAL_MS) scheduledBackup('startup');
 setInterval(() => scheduledBackup('scheduled'), cfg.BACKUP_INTERVAL_MS).unref();
 
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`Port ${cfg.PORT} is already in use: the server is probably already running in another terminal.\n` +
+      'Use that one, or stop it there with Ctrl+C and run "npm start" again.');
+    process.exit(1);
+  }
+  throw e;
+});
 server.listen(cfg.PORT, () => {
   console.log(`NileTech app on http://localhost:${cfg.PORT}  |  protection mode: ${getMode().toUpperCase()}`);
 });

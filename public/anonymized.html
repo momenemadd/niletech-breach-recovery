@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NileTech - Anonymized employee data</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="topbar">
+    <h1>Anonymized employee data</h1><span class="pill on">SAFE TO SHARE</span>
+    <span class="spacer"></span>
+    <a class="linkbtn" id="back" href="/">Back</a>
+    <span id="who" class="muted"></span>
+    <button class="secondary" id="btnLogout">Log out</button>
+  </div>
+
+  <div class="page">
+    <!-- 1. What this is -->
+    <div class="panel">
+      <h2>What this is</h2>
+      <p>A copy of the employee records from which no individual can be identified, produced with <b>k-anonymity</b>.
+        It is kept separately from the confidential records and can be used for pay statistics or shared outside HR.
+        If this copy were ever leaked, no one could be singled out.</p>
+      <table class="types">
+        <thead><tr><th>Column type</th><th>Columns</th><th>Treatment</th></tr></thead>
+        <tbody>
+          <tr><td><b>Direct identifiers</b></td><td>Name, national ID, phone, email</td><td class="st-failed">Removed</td></tr>
+          <tr><td><b>Quasi-identifiers</b></td><td>Age, gender, department</td><td class="st-blocked">Generalized or suppressed, step by step</td></tr>
+          <tr><td><b>Sensitive attribute</b></td><td>Salary band (Low / Medium / High)</td><td class="st-success">Kept</td></tr>
+        </tbody>
+      </table>
+      <p class="muted hint">Age and gender are derived from the national ID: digits 2&#8211;7 hold the birth date, and digit 13 is odd for men and even for women.
+        This is why the national ID must be removed: it identifies a person directly and also reveals two quasi-identifiers.</p>
+      <p class="muted" id="created"></p>
+    </div>
+
+    <div id="report" class="stack hidden">
+      <!-- 2. Result in four numbers -->
+      <div class="kpis">
+        <div class="kpi" id="kK"><div class="label">k-anonymity</div><div class="value"></div><div class="sub"></div></div>
+        <div class="kpi" id="kL"><div class="label">l-diversity</div><div class="value"></div><div class="sub"></div></div>
+        <div class="kpi" id="kT"><div class="label">t-closeness</div><div class="value"></div><div class="sub"></div></div>
+        <div class="kpi" id="kH"><div class="label">Homogeneity attack</div><div class="value"></div><div class="sub"></div></div>
+      </div>
+
+      <!-- 3. How it was anonymized -->
+      <div class="panel">
+        <h2>How it was anonymized, step by step</h2>
+        <p class="muted hint" id="stepsHint"></p>
+        <div class="scroll"><table>
+          <thead><tr><th>Step</th><th>Change</th><th class="num">Classes</th><th class="num">DM</th><th class="num">k</th><th class="num">l</th><th class="num">t</th><th>Targets met</th></tr></thead>
+          <tbody id="steps"></tbody>
+        </table></div>
+      </div>
+
+      <!-- 4. Classes -->
+      <div class="panel">
+        <h2>Equivalence classes</h2>
+        <p class="muted hint">Naive confidence is the chance that an attacker who knows which class a person belongs to guesses their salary band correctly (lower is better).
+          A homogeneity attack is possible only if every record in a class has the same salary band.</p>
+        <table>
+          <thead><tr><th>Class</th><th>Age</th><th>Department</th><th>Gender</th><th class="num">Size</th><th class="num">l</th><th class="num">t</th><th>Homogeneity attack</th><th class="num">Naive confidence</th></tr></thead>
+          <tbody id="classes"></tbody>
+        </table>
+      </div>
+
+      <!-- 5. The anonymized table itself -->
+      <div class="panel">
+        <div class="panel-head"><h2>Anonymized records</h2><span id="count" class="muted"></span></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Age group</th><th>Department</th><th>Gender</th><th>Salary band</th><th>Class</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/anonymized.js"></script>
+</body>
+</html>

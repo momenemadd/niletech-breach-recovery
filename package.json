@@ -14,6 +14,7 @@
     "restore": "node --disable-warning=ExperimentalWarning scripts/restore.js",
     "restore:list": "node --disable-warning=ExperimentalWarning scripts/restore.js --list",
     "tamper": "node --disable-warning=ExperimentalWarning scripts/tamper_backup.js",
+    "anonymize": "node --disable-warning=ExperimentalWarning scripts/anonymize.js",
     "detect": "python detector/detect.py logs/auth.log"
   },
   "license": "MIT",

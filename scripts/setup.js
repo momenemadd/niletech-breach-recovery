@@ -56,18 +56,36 @@ function seed() {
   if (reset) {
     sec.exec('DELETE FROM attempts; DELETE FROM alerts; DELETE FROM blocked_ips; DELETE FROM users;');
     sec.prepare("INSERT INTO settings (key, value) VALUES ('protection_mode', 'on') ON CONFLICT(key) DO UPDATE SET value = 'on'").run();
+    const logDir = path.dirname(LOG_PATH);
     if (fs.existsSync(LOG_PATH) && fs.statSync(LOG_PATH).size > 0) {
-      const archived = LOG_PATH.replace(/\.log$/, `-${Date.now()}.log`);
+      // Keep exactly one previous log (auth-previous.log) so old rehearsals don't pile up.
       // Copy + empty instead of rename: on Windows a file that another program (the server or
       // detect.py --follow) has open cannot be renamed, which used to crash the reset half-way.
+      const archived = path.join(logDir, 'auth-previous.log');
       try {
         fs.copyFileSync(LOG_PATH, archived);
         fs.writeFileSync(LOG_PATH, '');
-        console.log('Archived old log to', path.relative(ROOT, archived));
+        console.log('Saved the previous log to', path.relative(ROOT, archived));
       } catch (e) {
         console.warn('Could not archive the log (is it open somewhere?) - continuing:', e.code || e.message);
       }
     }
+    for (const f of fs.existsSync(logDir) ? fs.readdirSync(logDir) : []) {
+      if (/^auth-\d+\.log$/.test(f) || f === 'attacker_loot.json') fs.rmSync(path.join(logDir, f), { force: true });
+    }
+    // Old backups from earlier rehearsals would show up in the dashboard and could be picked
+    // as the "known-good" point, so a reset starts the backup history from scratch.
+    let removed = 0;
+    for (const dir of [backup.LOCAL_DIR, backup.OFFSITE_DIR]) {
+      if (!fs.existsSync(dir)) continue;
+      for (const f of fs.readdirSync(dir)) {
+        const p = path.join(dir, f);
+        fs.chmodSync(p, 0o644);                        // offsite copies are read-only
+        fs.rmSync(p, { force: true });
+        removed++;
+      }
+    }
+    if (removed) console.log(`Cleared ${removed} old backup files`);
   }
   const insUser = sec.prepare(`INSERT INTO users (username, password_hash, role, created_at) VALUES (?, ?, ?, ?)
     ON CONFLICT(username) DO NOTHING`);
@@ -90,6 +108,10 @@ function seed() {
   const m = backup.createBackup(company, reset ? 'baseline (reset)' : 'baseline (setup)');
   logEvent('BACKUP', { result: 'ok', detail: `${m.reason}: ${m.file} (${m.records} records)` });
   console.log(`Baseline backup ${m.file} (${m.records} records)`);
+  const anon = require('../lib/anonymize');                    // anonymized copy always matches the records
+  const a = anon.anonymize(company);
+  anon.saveAnonymized(a);
+  console.log(`Anonymized copy data/company_anon.db (k=${a.result.k}, l=${a.result.l}, t=${a.result.t})`);
   console.log('\nDemo accounts (synthetic - for the live demo only):');
   for (const [u, role, pw] of USERS) console.log(`  ${u.padEnd(11)} ${role.padEnd(9)} ${pw}`);
 }

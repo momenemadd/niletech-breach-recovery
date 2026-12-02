@@ -5,6 +5,8 @@
 // (exfiltration) and deletes some of them (sabotage) - the damage we then recover from backup.
 //   node scripts/bruteforce.js [--user hr.manager] [--ip 203.0.113.66] [--delay 300] [--damage 8] [--no-wait]
 //   node scripts/bruteforce.js --spray      (one password against many usernames -> rule R2)
+//   The spray comes from its own attacker IP (198.51.100.23, same as in the synthetic dataset), so it still
+//   works right after the brute-force demo has got 203.0.113.66 blocked.
 const fs = require('fs');
 const path = require('path');
 const { client, sleep, now } = require('./lib_http');
@@ -12,7 +14,7 @@ const { client, sleep, now } = require('./lib_http');
 const args = process.argv.slice(2);
 const val = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const USER = val('--user', 'hr.manager');
-const IP = val('--ip', '203.0.113.66');
+const IP = val('--ip', args.includes('--spray') ? '198.51.100.23' : '203.0.113.66');
 const DELAY = Number(val('--delay', 300));
 const DAMAGE = Number(val('--damage', 8));
 const WAIT_ON_BLOCK = !args.includes('--no-wait');

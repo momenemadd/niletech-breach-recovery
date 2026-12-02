@@ -135,6 +135,8 @@ def follow(path, det):
                 time.sleep(0.3)
                 if os.path.exists(path) and os.stat(path).st_size < f.tell():   # log was rotated / reset
                     f.close(); f = open(path, encoding="utf-8")
+                    det.__init__(det.t, det.w, det.sw, det.su, det.quiet)       # forget the previous rehearsal
+                    print(f"{DIM}Log was reset (npm run reset-demo) - starting fresh, still watching...{RST}")
                 continue
             try:
                 det.feed(json.loads(line))
