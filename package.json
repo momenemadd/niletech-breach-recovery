@@ -7,15 +7,20 @@
     "setup": "node --disable-warning=ExperimentalWarning scripts/setup.js",
     "reset-demo": "node --disable-warning=ExperimentalWarning scripts/setup.js --reset",
     "start": "node --disable-warning=ExperimentalWarning server.js",
+    "fresh": "node --disable-warning=ExperimentalWarning scripts/setup.js --reset && node --disable-warning=ExperimentalWarning server.js",
+    "watch": "python detector/detect.py logs/auth.log --follow",
     "traffic:normal": "node --disable-warning=ExperimentalWarning scripts/normal_traffic.js",
     "attack": "node --disable-warning=ExperimentalWarning scripts/bruteforce.js",
+    "breach": "node --disable-warning=ExperimentalWarning scripts/normal_traffic.js && node --disable-warning=ExperimentalWarning scripts/bruteforce.js",
+    "spray": "node --disable-warning=ExperimentalWarning scripts/bruteforce.js --spray",
     "attack:spray": "node --disable-warning=ExperimentalWarning scripts/bruteforce.js --spray",
     "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
     "restore": "node --disable-warning=ExperimentalWarning scripts/restore.js",
     "restore:list": "node --disable-warning=ExperimentalWarning scripts/restore.js --list",
     "tamper": "node --disable-warning=ExperimentalWarning scripts/tamper_backup.js",
     "anonymize": "node --disable-warning=ExperimentalWarning scripts/anonymize.js",
-    "detect": "python detector/detect.py logs/auth.log"
+    "detect": "python detector/detect.py logs/auth.log",
+    "accuracy": "python detector/generate_synthetic_logs.py && python detector/detect.py logs/synthetic_auth.log --truth logs/synthetic_truth.json && python detector/detect.py logs/synthetic_auth.log --truth logs/synthetic_truth.json --sweep"
   },
   "license": "MIT",
   "dependencies": {

@@ -1,0 +1,113 @@
+{"ts":"2026-12-02T19:02:26.046Z","event":"BACKUP","ip":null,"username":null,"result":"ok","detail":"baseline (reset): backup-20261202-190226-021.db.enc (20 records)"}
+{"ts":"2026-12-02T19:02:27.247Z","event":"ANONYMIZE","ip":null,"username":null,"result":"ok","detail":"server start: 20 records, k=5 l=3 t=0.2"}
+{"ts":"2026-12-02T19:02:30.625Z","event":"LOGIN_SUCCESS","ip":"::1","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:30.907Z","event":"DATA_ACCESS","ip":"::1","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:02:35.119Z","event":"LOGOUT","ip":"::1","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:36.370Z","event":"LOGIN_SUCCESS","ip":"::1","username":"a.hassan","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:38.536Z","event":"LOGOUT","ip":"::1","username":"a.hassan","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:39.783Z","event":"LOGIN_SUCCESS","ip":"::1","username":"secadmin","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:42.012Z","event":"ADMIN_ACTION","ip":"::1","username":"secadmin","result":"ok","detail":"protection mode -> off"}
+{"ts":"2026-12-02T19:02:57.419Z","event":"LOGIN_SUCCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:57.723Z","event":"DATA_ACCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:02:58.544Z","event":"LOGOUT","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:02:59.356Z","event":"LOGIN_FAIL","ip":"10.0.0.15","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:00.283Z","event":"LOGIN_FAIL","ip":"10.0.0.15","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:01.008Z","event":"LOGIN_SUCCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:01.305Z","event":"DATA_ACCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:03:02.119Z","event":"LOGOUT","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:02.935Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:04.029Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:04.840Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:05.948Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:06.760Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:07.867Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:08.682Z","event":"LOGIN_FAIL","ip":"41.33.120.7","username":"k.samir","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:09.369Z","event":"LOGIN_FAIL","ip":"41.33.120.7","username":"k.samir","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:10.052Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:11.188Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:12.009Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:13.128Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:13.943Z","event":"LOGIN_SUCCESS","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:15.047Z","event":"LOGOUT","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:15.854Z","event":"LOGIN_SUCCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:16.166Z","event":"DATA_ACCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:03:16.979Z","event":"LOGOUT","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:17.793Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:18.902Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:19.708Z","event":"LOGIN_FAIL","ip":"41.33.120.7","username":"k.samir","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:20.406Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:21.496Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:22.306Z","event":"LOGIN_FAIL","ip":"10.0.0.23","username":"s.nabil","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:23.004Z","event":"LOGIN_FAIL","ip":"10.0.0.23","username":"s.nabil","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:23.708Z","event":"LOGIN_SUCCESS","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:24.797Z","event":"LOGOUT","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:25.615Z","event":"LOGIN_SUCCESS","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:26.710Z","event":"LOGOUT","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:27.526Z","event":"LOGIN_SUCCESS","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:28.650Z","event":"LOGOUT","ip":"10.0.0.23","username":"s.nabil","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:29.467Z","event":"LOGIN_SUCCESS","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:30.590Z","event":"LOGOUT","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:31.399Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:32.502Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:33.315Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:34.410Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:35.220Z","event":"LOGIN_SUCCESS","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:36.313Z","event":"LOGOUT","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:37.126Z","event":"LOGIN_SUCCESS","ip":"10.0.0.21","username":"a.hassan","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:38.247Z","event":"LOGOUT","ip":"10.0.0.21","username":"a.hassan","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:39.082Z","event":"LOGIN_FAIL","ip":"10.0.0.24","username":"n.adel","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:39.789Z","event":"LOGIN_FAIL","ip":"10.0.0.24","username":"n.adel","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:40.492Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:41.590Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:42.410Z","event":"LOGIN_SUCCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:42.704Z","event":"DATA_ACCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:03:43.539Z","event":"LOGOUT","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:44.345Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:45.444Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:46.249Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:47.375Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:48.181Z","event":"LOGIN_SUCCESS","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:49.285Z","event":"LOGOUT","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:50.091Z","event":"LOGIN_SUCCESS","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:51.180Z","event":"LOGOUT","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:51.994Z","event":"LOGIN_FAIL","ip":"10.0.0.24","username":"n.adel","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:52.698Z","event":"LOGIN_SUCCESS","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:53.798Z","event":"LOGOUT","ip":"10.0.0.24","username":"n.adel","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:54.605Z","event":"LOGIN_SUCCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:54.873Z","event":"DATA_ACCESS","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:03:55.678Z","event":"LOGOUT","ip":"10.0.0.15","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:56.484Z","event":"LOGIN_SUCCESS","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:57.585Z","event":"LOGOUT","ip":"10.0.0.22","username":"m.farouk","result":"ok","detail":null}
+{"ts":"2026-12-02T19:03:58.400Z","event":"LOGIN_FAIL","ip":"10.0.0.21","username":"a.hassan","result":"failed","detail":null}
+{"ts":"2026-12-02T19:03:59.094Z","event":"LOGIN_SUCCESS","ip":"10.0.0.21","username":"a.hassan","result":"ok","detail":null}
+{"ts":"2026-12-02T19:04:00.168Z","event":"LOGOUT","ip":"10.0.0.21","username":"a.hassan","result":"ok","detail":null}
+{"ts":"2026-12-02T19:04:00.975Z","event":"LOGIN_SUCCESS","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:04:02.074Z","event":"LOGOUT","ip":"41.33.120.7","username":"k.samir","result":"ok","detail":null}
+{"ts":"2026-12-02T19:04:20.006Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:20.618Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:21.202Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:21.796Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:22.394Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:22.394Z","event":"ALERT","ip":"203.0.113.66","username":"hr.manager","result":"High","detail":"R1: 5 wrong passwords from 203.0.113.66 within 5 min (limit 5) - protection is OFF, IP NOT blocked"}
+{"ts":"2026-12-02T19:04:23.018Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:23.631Z","event":"LOGIN_FAIL","ip":"203.0.113.66","username":"hr.manager","result":"failed","detail":null}
+{"ts":"2026-12-02T19:04:24.297Z","event":"ALERT","ip":"203.0.113.66","username":"hr.manager","result":"Critical","detail":"R3: Correct password for \"hr.manager\" from 203.0.113.66, 2 s after the brute-force alert - protection is OFF, so the attacker IS LOGGED IN - start the recovery steps"}
+{"ts":"2026-12-02T19:04:24.297Z","event":"LOGIN_SUCCESS","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":null}
+{"ts":"2026-12-02T19:04:24.571Z","event":"DATA_ACCESS","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"read 20 employee records"}
+{"ts":"2026-12-02T19:04:24.587Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 1"}
+{"ts":"2026-12-02T19:04:24.705Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 2"}
+{"ts":"2026-12-02T19:04:24.816Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 3"}
+{"ts":"2026-12-02T19:04:24.929Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 4"}
+{"ts":"2026-12-02T19:04:25.038Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 5"}
+{"ts":"2026-12-02T19:04:25.147Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 6"}
+{"ts":"2026-12-02T19:04:25.265Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 7"}
+{"ts":"2026-12-02T19:04:25.378Z","event":"DATA_DELETE","ip":"203.0.113.66","username":"hr.manager","result":"ok","detail":"employee id 8"}
+{"ts":"2026-12-02T19:04:25.939Z","event":"ANONYMIZE","ip":null,"username":null,"result":"ok","detail":"record deleted: 12 records, k=4 l=3 t=0.083"}
+{"ts":"2026-12-02T19:04:38.323Z","event":"IP_BLOCKED","ip":"203.0.113.66","username":"secadmin","result":"blocked","detail":"manual containment, 1 h"}
+{"ts":"2026-12-02T19:04:38.327Z","event":"ACCOUNT_LOCKED","ip":"203.0.113.66","username":"hr.manager","result":"locked","detail":"manual containment by secadmin"}
+{"ts":"2026-12-02T19:04:38.328Z","event":"ADMIN_ACTION","ip":"::1","username":"secadmin","result":"ok","detail":"contained ip=203.0.113.66 user=hr.manager"}
+{"ts":"2026-12-02T19:05:07.954Z","event":"RESTORE","ip":"::1","username":"secadmin","result":"ok","detail":"backup-20261202-190226-021.db.enc -> 20 records in 14 ms"}
+{"ts":"2026-12-02T19:05:07.978Z","event":"BACKUP","ip":null,"username":null,"result":"ok","detail":"after restore: backup-20261202-190507-955.db.enc (20 records)"}
+{"ts":"2026-12-02T19:05:08.604Z","event":"ANONYMIZE","ip":null,"username":null,"result":"ok","detail":"after restore: 20 records, k=5 l=3 t=0.2"}
+{"ts":"2026-12-02T19:05:11.545Z","event":"ADMIN_ACTION","ip":"::1","username":"secadmin","result":"ok","detail":"unlocked hr.manager with forced password reset"}
+{"ts":"2026-12-02T19:05:12.151Z","event":"ADMIN_ACTION","ip":"::1","username":"secadmin","result":"ok","detail":"acknowledged alert all"}

@@ -4,6 +4,16 @@ Data Privacy project, Group 32, Option 3. A small company web app that **detects
 
 Based on [singh-70-9-shreyansh/waf-bruteforce-detection](https://github.com/singh-70-9-shreyansh/waf-bruteforce-detection) (MIT, see `CREDITS.md`). We moved it from MySQL to SQLite and rewrote and extended it. The table below lists what changed.
 
+## What to open first
+| File | What it is |
+| --- | --- |
+| `report/NileTech_Group32_Report.pdf` | Final report, with the attack report in Appendix A |
+| `report/NileTech_Group32_Presentation.pptx` | Presentation slides, with speaker notes |
+| `RUNBOOK.docx` | One-page incident runbook |
+| `POLICIES.docx` | Security policies |
+| `BUILD_LOG.md` | Build log: who did what, key commands, test results |
+| `report/evidence/` | Screenshots used in the report and the raw security log of the attack run |
+
 ## Requirements
 - Node.js **22.13 or newer**, current LTS recommended (`node -v`). It uses Node's built-in SQLite, so there's nothing to compile and no database server to install.
 - Python 3.8 or newer, standard library only (`python --version`)
@@ -52,44 +62,58 @@ scripts/tamper_backup.js  corrupts a local backup to demo hash check + offsite f
 detector/detect.py        Python log parser: R1-R4 alerts, incident summary, evaluation, threshold sweep
 detector/generate_synthetic_logs.py  7-day synthetic dataset + ground truth
 reports/log_profile.md    profile of the synthetic dataset
+report/                   final report (PDF), slides, evidence screenshots and security log
 ```
 
-## Live demo script (about 8 minutes)
-Open 3 terminals in VS Code (name them **server**, **python**, **attack**) and a browser at http://localhost:3001 logged in as `secadmin`. Click anywhere on the dashboard once so the browser allows the alarm sound.
+## Live demo script (about 10 minutes, 6 scenes)
+Open 3 terminals in VS Code (click **+** in the terminal panel; right-click a tab > Rename to call them **server**, **python**, **attack**). Open http://localhost:3001 in the browser and log in as `secadmin`. Click anywhere on the dashboard once so the browser allows the alarm sound.
+
+### All the commands on one page
+| When | Terminal | Command | What it does |
+| --- | --- | --- | --- |
+| Start | server | `npm run fresh` | Resets the demo (users, 20 records, fresh backup) and starts the website |
+| Start | python | `npm run watch` | Starts the live Python detector |
+| Scene 1 | attack | `npm run breach` | Normal traffic first (no alert), then the brute-force attack |
+| Scene 2 | attack | `npm run tamper` | *(Optional)* damages the good backup, to show the offsite copy saves the restore |
+| Scene 3 | server | Ctrl+C, then `npm run fresh` | Fresh start with protection ON |
+| Scene 3 | attack | `npm run attack` | The same attack, now blocked and locked |
+| Scene 4 | attack | `npm run spray` | Password spraying from a second attacker IP (rule R2) |
+| Scene 5 | attack | `npm run accuracy` | Detector accuracy on 7 days of data and the threshold sweep |
+| Scene 6 | attack | `npm run anonymize` | Anonymized copy, printed step by step |
+
+If Ctrl+C asks **"Terminate batch job (Y/N)?"**, type `Y` and press Enter.
 
 The dashboard reads top to bottom: a **status banner** (green / orange / flashing red), the **protection switch** with the rules in plain words, **four numbers**, the **4 incident-response steps**, then alerts, blocked IPs (with a live countdown), backups and login activity. Every block, alert and action also shows a pop-up in the bottom-right corner.
 
-**Scene 1: the vulnerable system is breached** (requirement: show the alert firing)
-1. **server** terminal: `npm run reset-demo`, then `npm start`. `reset-demo` also clears old backups and takes a fresh baseline backup.
+### Scene 1: the breach (protection OFF)
+1. **server**: `npm run fresh`. **python**: `npm run watch`.
 2. On the dashboard click **Turn protection OFF**.
-3. **python** terminal: `python detector/detect.py logs/auth.log --follow` (the live detector).
-4. **attack** terminal: `npm run traffic:normal`. No alerts appear, because normal typos stay under the threshold.
-5. **attack** terminal: `npm run attack`. The password is found on try 8, then 20 records are exfiltrated and 8 deleted.
-6. The banner turns **red: "BREACH - an attacker is logged in"** with a beep. Alerts R1 and R3 appear, and Python shows **R1 → R3 → R4**. Employee records drop from 20 to 12.
+3. **attack**: `npm run breach`. Normal users with typos come first, and no alert appears. Then the attack finds the password on try 8, copies all 20 records and deletes 8.
+4. The banner turns **red: "BREACH - an attacker is logged in"** with a beep. Alerts R1 and R3 appear, and Python shows **R1, R3, R4**. Employee records drop from 20 to 12.
 
-**Scene 2: incident response and recovery** (requirement: run the restore live and show data recovered). Follow the 4 numbered steps on the dashboard:
+### Scene 2: incident response and recovery
+Follow the 4 numbered steps on the dashboard:
 1. **Step 1 - Contain the attacker.** Blocks the attacker IP for 1 hour and locks `hr.manager`, which logs the attacker out.
-2. *(Optional)* `npm run restore:list`, then `npm run tamper -- <backup file>` to damage the local copy of the good backup.
-3. **Step 2 - Restore.** The step says which backup is used (the newest one from *before* the attack) and why later ones are skipped. After the click, each check is ticked off in plain words. If you tampered, it says the local copy was damaged and the offsite copy was used, and repairs the local copy. Records go back to 20, and the time is compared with the 15-minute RTO.
+2. *(Optional)* **attack**: `npm run tamper`. It damages the local copy of the exact backup that step 2 will use.
+3. **Step 2 - Restore.** The step says which backup is used (the newest one from *before* the attack) and why later ones are skipped. Each check is ticked off in plain words. If you ran `tamper`, it says the local copy was damaged, uses the offsite copy and repairs the local one. Records go back to 20, and the time is compared with the 15-minute RTO.
 4. **Step 3 - Reset the hacked password.** `Summer@2027` is rejected by the password policy; `Gq#K8-Teal-Gate9` is accepted.
 5. **Step 4 - Mark all alerts handled.** The banner returns to green "All clear".
 
-**Scene 3: the hardening measure works**
-1. **server** terminal: Ctrl+C, then `npm run reset-demo`, then `npm start`. Protection is ON. The dashboard says "Server not reachable" while the server is stopped and then returns to the sign-in page by itself, because a restart signs everyone out: log in as `secadmin` again. The **python** terminal can keep running; it notices the reset and starts fresh.
-2. Run `npm run attack`. A pop-up appears for each block (10 s, then 20 s, then 40 s), and the blocked-IP list counts down. When the right password finally arrives, R3 **refuses the login and locks the account**: the banner says "Break-in attempt stopped" and step 2 says no data was lost. Reset the password in step 3 and close the incident in step 4.
-3. *(Optional, rule R2)* `npm run attack:spray`: one password tried on 5 accounts from a second attacker IP (198.51.100.23). The dashboard shows **Password spraying (R2)**.
+### Scene 3: the same attack with protection ON
+1. **server**: Ctrl+C (then `Y` if asked), then `npm run fresh`. Protection is ON again. While the server is stopped the dashboard says "Server not reachable", then it goes back to the sign-in page by itself, because a restart signs everyone out: log in as `secadmin` again. The **python** terminal keeps running; it notices the reset and starts fresh.
+2. **attack**: `npm run attack`. A pop-up appears for each block (10 s, then 20 s, then 40 s), and the blocked-IP list counts down. When the right password finally arrives, R3 **refuses the login and locks the account**: the banner says "Break-in attempt stopped" and step 2 says no data was lost.
+3. Reset the password in step 3 and close the incident in step 4.
 
-**Scene 4: detector accuracy on 7 days of data** (shows the threshold choice)
-```bash
-python detector/generate_synthetic_logs.py
-python detector/detect.py logs/synthetic_auth.log --truth logs/synthetic_truth.json
-python detector/detect.py logs/synthetic_auth.log --truth logs/synthetic_truth.json --sweep
-```
-Threshold 5 is the lowest with **0 false positives**. The low-and-slow attacker (192.0.2.77) is missed on purpose. It's a known limitation to discuss.
+### Scene 4: password spraying (rule R2)
+**attack**: `npm run spray`. One common password is tried on 5 different accounts from a second attacker IP (198.51.100.23). The dashboard shows **Password spraying (R2)**, and Python shows R2 too. Mark it handled in step 4.
 
-**Scene 5 (optional): anonymized data** (k-anonymity)
-1. Click **Anonymized data** (top bar of the dashboard or the HR page). The copy is already up to date: it is rebuilt automatically whenever the employee records change. `npm run anonymize` prints the same tables in the terminal.
+### Scene 5: detector accuracy on 7 days of data
+**attack**: `npm run accuracy`. It creates 7 days of synthetic logs with a known answer key, checks the detector against it, and then tries thresholds 2 to 10. Threshold 5 is the lowest with **0 false positives**. The low-and-slow attacker (192.0.2.77) is missed on purpose; it is a known limitation to discuss.
+
+### Scene 6: anonymized data (k-anonymity)
+1. Click **Anonymized data** in the top bar of the dashboard (or of the HR page). The copy is always up to date: it is rebuilt automatically whenever the employee records change.
 2. The page shows the three column types, every generalization/suppression step with its DM, k, l and t, and the final result: **k = 5, l = 3, t = 0.2, no homogeneity attack**.
+3. *(Optional)* **attack**: `npm run anonymize` prints the same tables in the terminal.
 
 ## Anonymized data (k-anonymity)
 An anonymized copy of the employee records for statistics or sharing, saved in its own file `data/company_anon.db`. It has no names, IDs, phones or emails, so if it leaks nobody can be picked out.
@@ -139,10 +163,12 @@ Every policy value lives in `config.js`, and any of them can be overridden in `.
 | Problem | Fix |
 | --- | --- |
 | Website does not open | The **server** terminal must show "NileTech app on http://localhost:3001". If not, run `npm start` |
-| "Invalid username or password" for secadmin | Stop the server (Ctrl+C), `npm run reset-demo`, `npm start` |
-| Python shows nothing new | Ctrl+C in **python** and start it again |
-| Attack says "blocked" / "locked" | Protection is ON: click **Turn protection OFF** (or reset) |
-| `hr.manager` can't log in with `Summer@2026` | After step 3 its password is the new one you set (e.g. `Gq#K8-Teal-Gate9`). `npm run reset-demo` brings back `Summer@2026` |
-| Need to repeat the demo | Always `npm run reset-demo` before running a scene again (the attack only finds `Summer@2026` on a fresh reset). Ctrl+C **server**, reset, `npm start`, log in again |
+| "Invalid username or password" for secadmin | Stop the server (Ctrl+C), then `npm run fresh` |
+| Python shows nothing new | Ctrl+C in **python**, then `npm run watch` again |
+| Attack says "blocked" / "locked" in Scene 1 | Protection is ON: click **Turn protection OFF**, Ctrl+C **server**, `npm run fresh`, and run `npm run breach` again |
+| `hr.manager` can't log in with `Summer@2026` | After step 3 its password is the new one you set (e.g. `Gq#K8-Teal-Gate9`). `npm run fresh` brings back `Summer@2026` |
+| Need to repeat the demo | Ctrl+C **server**, `npm run fresh`, log in again. The attack only finds `Summer@2026` after a fresh reset |
 | "Port 3001 is already in use" | The server is already running in another terminal: use that one, or Ctrl+C there first |
-| Dashboard says "Server not reachable" | The **server** terminal was stopped: run `npm start` there |
+| Dashboard says "Server not reachable" | The **server** terminal was stopped: run `npm start` there (keeps the data) or `npm run fresh` (starts over) |
+| "Not allowed: this browser is now signed in as ..." | Only one account can be signed in per browser. Use a private (InPrivate) window for a second account, e.g. `hr.manager` |
+| "Terminate batch job (Y/N)?" after Ctrl+C | Type `Y` and press Enter |

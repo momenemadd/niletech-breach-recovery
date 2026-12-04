@@ -71,9 +71,15 @@ io.engine.use(sessionMw);
 io.on('connection', socket => {
   const u = socket.request.session && socket.request.session.user;
   if (!u || u.role !== 'admin') return socket.disconnect(true);
+  socket.data.sid = socket.request.session.id;       // remembered so the feed can be cut when this login ends
   socket.join('admins');
   socket.emit('update', dashboardState());
 });
+// A login ended (log out, or another user logged in from the same browser): stop its live admin feed.
+// The dashboard then returns to the sign-in page instead of showing admin data to whoever is signed in now.
+function endLiveFeed(sid) {
+  for (const s of io.of('/').sockets.values()) if (s.data.sid === sid) s.disconnect(true);
+}
 let pushTimer = null;
 function pushUpdate() {
   if (pushTimer) return;
@@ -101,7 +107,10 @@ function requireRole(...roles) {
     if (!u || u.locked || (s.login_at || 0) < u.sessions_valid_after) {
       return req.session.destroy(() => res.status(401).json({ error: 'Session ended - log in again' }));
     }
-    if (!roles.includes(u.role)) return res.status(403).json({ error: 'Forbidden for your role' });
+    if (!roles.includes(u.role)) {
+      return res.status(403).json({ error: `Not allowed: this browser is now signed in as ${u.username} (${u.role}). ` +
+        'Only one account can be signed in per browser; log out and sign in again with the right account.' });
+    }
     req.user = u;
     next();
   };
@@ -163,8 +172,10 @@ app.post('/api/login', async (req, res) => {
   pushUpdate();
   if (r3.deny) return res.status(423).json({ status: 'locked', message: 'Suspicious login - account locked' });
 
+  const previousLogin = req.sessionID;              // this browser's earlier login (if any) ends now
   req.session.regenerate(err => {                   // new session id on login (prevents fixation)
     if (err) return res.status(500).json({ error: 'session error' });
+    endLiveFeed(previousLogin);
     req.session.user = { username: user.username, role: user.role, ip, login_at: Date.now() };
     const redirect = user.role === 'admin' ? '/dashboard.html' : user.role === 'hr' ? '/records.html' : '/home.html';
     res.json({ status: 'success', role: user.role, redirect });
@@ -174,7 +185,8 @@ app.post('/api/login', async (req, res) => {
 app.post('/api/logout', (req, res) => {
   const u = req.session.user;
   if (u) logEvent('LOGOUT', { ip: clientIp(req), username: u.username, result: 'ok' });
-  req.session.destroy(() => { res.clearCookie('sid'); res.json({ success: true }); });
+  const sid = req.sessionID;
+  req.session.destroy(() => { endLiveFeed(sid); res.clearCookie('sid'); res.json({ success: true }); });
 });
 
 app.get('/api/me', requireRole('employee', 'hr', 'admin'), (req, res) =>

@@ -190,7 +190,8 @@ function renderSteps(s, x) {
     setStep('step3', 'todo', 'To do', s.locked, () => [
       el('p', { class: 'muted' }, 'Choose a new password: at least 10 characters with upper case, lower case, a number and a symbol, and no common words such as "summer".'),
       ...s.locked.map(u => {
-        const input = el('input', { type: 'password', placeholder: `new password for ${u.username}` });
+        // "new-password": this is another user's new password, so the browser must not save or autofill it as the admin's login
+        const input = el('input', { type: 'password', placeholder: `new password for ${u.username}`, autocomplete: 'new-password', name: `new-password-${u.username}` });
         const go = async () => {
           try { await api('POST', '/api/users/unlock', { username: u.username, newPassword: input.value }); toast(`"${u.username}" unlocked with a new password`, 'ok'); }
           catch (e) { toast(e.message, 'warn'); }
